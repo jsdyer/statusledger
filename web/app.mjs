@@ -1,4 +1,4 @@
-import {closed, titleCase, eventDate, keyOf, events, filterEvents, compare, csv, readableText} from './model.mjs';
+import {closed, titleCase, eventDate, keyOf, events, filterEvents, compare, csv, readableText, incidentComponents} from './model.mjs';
 const $ = id => document.getElementById(id);
 const el = (tag, content, cls) => {const n=document.createElement(tag);if(content!==undefined)n.textContent=content;if(cls)n.className=cls;return n;};
 const date = value => value ? new Intl.DateTimeFormat('en-CA',{dateStyle:'medium',timeStyle:'short',timeZone:'UTC'}).format(new Date(value))+' UTC' : 'Not supplied';
@@ -9,18 +9,58 @@ const cache=new Map();
 async function read(file){if(!/^\d{8}T\d{6}Z\.json$/.test(file))throw Error('Invalid capture path');if(!cache.has(file)){const r=await fetch('./data/'+file);if(!r.ok)throw Error('Capture unavailable');const data=await r.json();if(data.schema_version!==1||!Array.isArray(data.providers))throw Error('Unsupported capture');cache.set(file,data);}return cache.get(file);}
 function external(url,label){const a=el('a',label);a.href=url;a.target='_blank';a.rel='noopener noreferrer';return a;}
 function describeComponent(provider,c){const parent=provider.components.find(x=>x.id===c.group_id);return parent?`${parent.name} / ${c.name}`:c.name;}
+function openExamples(filters, event) {
+ for(const id of ['search','provider','kind','state','component','from','until']) $(id).value=filters[id]||'';
+ componentOptions();
+ $('component').value=filters.component||'';
+ selected=event ? keyOf(event) : null;
+ limit=40;
+ renderResults();
+ $('event-list').scrollTop=0;
+ const target=event ? $('detail') : $('result-count');
+ target.tabIndex=-1;
+ target.focus();
+ target.scrollIntoView({block:'start'});
+}
+function example(label,filters,event) {
+ const b=el('button',label,'example');
+ b.type='button';
+ b.onclick=()=>openExamples(filters,event);
+ return b;
+}
 function providers(){
  $('providers').replaceChildren();
  for(const p of snapshot.providers){
   const box=el('article',undefined,'provider-card'),head=el('div',undefined,'provider-head');
   head.append(el('h2',p.name),chip(p.status.description,p.status.indicator!=='none'));box.append(head);
-  box.append(el('p','Provider-reported status at this capture.'));
+  box.append(el('p','Provider status saved '+date(snapshot.captured_at)));
+  const reports=filterEvents(events(snapshot),{provider:p.id,kind:'incident'});
+  if(reports.length){
+   const e=reports[0];
+   box.append(el('h3','Most recent incident by start date'),
+     example(day(eventDate(e))+' · '+e.name+' →',{provider:p.id,kind:'incident'},e),
+     el('p',titleCase(e.status)+' · '+e.updates.length+' provider updates'));
+  }
   const counts=el('div',undefined,'provider-counts');
   for(const [number,label] of [[p.events.filter(e=>e.kind==='incident').length,'incidents in feed'],[p.events.filter(e=>e.kind==='maintenance').length,'maintenance records'],[p.events.filter(e=>!closed(e)).length,'not marked closed']]){
-   const item=el('div');item.append(el('strong',number),el('span',label));counts.append(item);
+   const filter=label==='incidents in feed'?{kind:'incident'}:label==='maintenance records'?{kind:'maintenance'}:{state:'open'};
+   const item=example('',{provider:p.id,...filter});item.disabled=!number;
+   item.append(el('strong',number),el('span',label));counts.append(item);
   }box.append(counts);
   const dates=p.events.filter(e=>e.kind==='incident').map(eventDate).filter(Boolean).sort();
   box.append(el('p',dates.length?`Incident start/creation dates: ${day(dates[0])} – ${day(dates.at(-1))}. Feed windows differ.`:'No incidents present in this response.'));
+  const groups=incidentComponents(p);
+  if(groups.length){
+   box.append(el('h3','Components named in incidents'),el('p','Most frequently named in this feed. One incident can name several components. Choose a bar to see the reports.'));
+   const chart=el('div',undefined,'component-bars');
+   for(const {component:c,count} of groups.slice(0,5)){
+    const button=example('',{provider:p.id,kind:'incident',component:p.id+':'+c.id});
+    button.append(el('span',describeComponent(p,p.components.find(x=>x.id===c.id)||c)),el('strong',count));
+    button.style.setProperty('--share',100*count/groups[0].count+'%');
+    chart.append(button);
+   }
+   box.append(chart);
+  }
   const details=el('details'),summary=el('summary',`${p.components.length} reported components · inspect status`),list=el('ul',undefined,'component-list');
   for(const c of [...p.components].sort((a,b)=>describeComponent(p,a).localeCompare(describeComponent(p,b)))){const li=el('li');li.append(el('span',describeComponent(p,c)),el('span',titleCase(c.status)));list.append(li);}details.append(summary,list);box.append(details,external(p.url,'Open provider status ↗'));$('providers').append(box);
  }
@@ -43,7 +83,7 @@ function renderResults(){
   const b=el('button',undefined,'event-button');b.type='button';b.setAttribute('aria-pressed',String(keyOf(e)===selected));
   const meta=el('span',undefined,'meta');meta.append(el('span',e.providerName),el('span',day(eventDate(e))));
   const tags=el('span',undefined,'record-tags');tags.append(chip(titleCase(e.status),!closed(e)),el('span',e.kind,'muted'));
-  b.append(meta,el('strong',e.name),tags);b.addEventListener('click',()=>{selected=keyOf(e);renderResults();});list.append(b);
+  b.append(meta,el('strong',e.name),tags);b.addEventListener('click',()=>{selected=keyOf(e);renderResults();if(matchMedia("(max-width: 800px)").matches){$("detail").focus();$("detail").scrollIntoView({block:"start"});}});list.append(b);
  }
  list.scrollTop=scroll;if(restoreFocus)list.querySelector('[aria-pressed="true"]')?.focus({preventScroll:true});
  $('more').hidden=rows.length<=limit;if(selected)renderDetail(rows.find(e=>keyOf(e)===selected));
@@ -51,6 +91,10 @@ function renderResults(){
 function renderDetail(e){
  const panel=$('detail');panel.replaceChildren();panel.append(el('div',`${e.providerName.toUpperCase()} / ${e.kind.toUpperCase()}`,'eyebrow'),el('h3',e.name),chip(titleCase(e.status),!closed(e)));
  const a=external(e.url,'Read the original provider report ↗');a.className='source-link';panel.append(el('br'),a);
+ const back=el('a','Back to matching reports');back.href='#result-count';
+ const permalink=el('a','Link to this saved report');
+ permalink.href='?capture='+encodeURIComponent(snapshot.captured_at)+'&report='+encodeURIComponent(keyOf(e))+'#detail';
+ panel.append(el('br'),permalink,' · ',back,el('p','Saved '+date(snapshot.captured_at)+'. Links to a capture expire when it leaves the 90-collection archive.'));
  const dl=el('dl');for(const [label,value] of [[e.kind==='maintenance'?'Scheduled start':'Reported start / creation',date(eventDate(e))],['Provider last updated',date(e.updated_at)],['Impact reported',titleCase(e.impact)],['Components',e.components.map(c=>c.name).join(', ')||'None named'],...(e.kind==='maintenance'?[['Scheduled end',date(e.scheduled_until)]]:[])]){const group=el('div');group.append(el('dt',label),el('dd',value));dl.append(group);}panel.append(dl,el('h4',`${e.updates.length} PROVIDER UPDATES · NEWEST FIRST`));
  const list=el('ol',undefined,'timeline');
  for(const u of [...e.updates].sort((a,b)=>(b.display_at||b.created_at||'').localeCompare(a.display_at||a.created_at||''))){const li=el('li');li.append(el('div',`${titleCase(u.status)} · ${date(u.display_at||u.created_at)}`,'update-meta'),el('p',readableText(u.body)||'No narrative supplied.'));list.append(li);}
@@ -79,6 +123,23 @@ $('export-json').addEventListener('click',()=>download(JSON.stringify(snapshot,n
 async function init(){try{const response=await fetch('./data/index.json');if(!response.ok)throw Error('No capture index');manifest=await response.json();if(!manifest.captures?.length)throw Error('No retained captures');for(const id of ['capture','before','after'])for(const entry of manifest.captures)$(id).append(new Option(date(entry.captured_at),entry.file));$('captured').textContent=date(manifest.captures[0].captured_at);$('capture-count').textContent=`${manifest.captures.length} retained capture${manifest.captures.length===1?'':'s'} · history begins ${day(manifest.captures.at(-1).captured_at)}`;
  const age=(Date.now()-Date.parse(manifest.captures[0].captured_at))/86400000;if(age>2)$('capture-count').append(` · Collection is ${Math.floor(age)} days old; check the source for current status.`);
  if(manifest.captures.length>1){$('before').selectedIndex=1;$('compare').disabled=false;}else $('comparison').append(el('p','Baseline captured. Changes become available after the next successful daily collection. The incident timelines above already contain the providers’ earlier updates.','empty'));
+ if(manifest.captures.length>1){
+  const shortcut=$('latest-changes');shortcut.hidden=false;
+  shortcut.onclick=()=>{$('before').selectedIndex=1;$('after').selectedIndex=0;runComparison();$('compare').focus();$('changes').scrollIntoView();};
+ }
+ const params=new URLSearchParams(location.search);
+ const index=manifest.captures.findIndex(c=>c.captured_at===params.get('capture'));
+ if(index>=0)$('capture').selectedIndex=index;
  await selectCapture();
+ if(params.has('report') && snapshot){
+  const event=index>=0 && events(snapshot).find(e=>keyOf(e)===params.get('report'));
+  if(event){
+    selected=keyOf(event);limit=Math.max(40,rows.findIndex(e=>keyOf(e)===selected)+1);
+    renderResults();$('detail').focus();$('detail').scrollIntoView();
+  }else{
+    $('load-status').textContent='That saved report is unavailable or has expired. Showing other reports from '+date(snapshot.captured_at)+'.';
+    $('load-status').scrollIntoView();
+  }
+ }
  }catch(e){$('load-status').className='error';$('load-status').textContent='The retained ledger could not load. Reload this page or use the official provider links below. No current status is inferred from missing data.';$('captured').textContent='Capture unavailable';}}
 init();

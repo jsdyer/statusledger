@@ -3,7 +3,7 @@
 A standalone CoolCode browser application that retains official GitHub and DigitalOcean incident and maintenance statements, and compares dated collections. [Open Status Ledger](https://coolcode.ca/statusledger/).
 
 <!-- coolcode:guide -->
-Choose a provider, component, incident or maintenance state, or event date range, then inspect a report’s original update timeline. The two provider cards show the different feed windows; their incident counts are not a reliability ranking. Choose two retained captures to find newly observed records, changed text and records no longer present. The first capture establishes a baseline: earlier dates in an incident timeline are provider-supplied history, not earlier CoolCode captures. Download a filtered CSV or the complete selected capture JSON. Daily collection keeps the latest 90 successful captures; disappearance from a feed never implies resolution.
+Open either provider’s latest incident, select a component bar to read the reports behind its count, or compare the two newest captures with one click. Each incident counts once per named component. A saved report link identifies the capture and expires when it leaves the archive. The two provider cards show the different feed windows; their incident counts are not a reliability ranking. Choose two retained captures to find newly observed records, changed text and records no longer present. The first capture establishes a baseline: earlier dates in an incident timeline are provider-supplied history, not earlier CoolCode captures. Download a filtered CSV or the complete selected capture JSON. Daily collection keeps the latest 90 successful captures; disappearance from a feed never implies resolution.
 <!-- /coolcode:guide -->
 
 ## Sources and interpretation

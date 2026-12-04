@@ -7,3 +7,11 @@
 input,select{min-width:0;max-width:100%}
 .event-button,.detail dd,.component-list li span{min-width:0;overflow-wrap:anywhere}
 @media(max-width:700px){.section-heading button{white-space:normal;max-width:100%}}
+.provider-card .example {display:block;width:100%;text-align:left;border:1px solid #87a6ac;background:#f4faf9;color:#153f50;padding:.65rem;white-space:normal;overflow-wrap:anywhere}
+.provider-card .example:hover:enabled,.provider-card .example:focus-visible {text-decoration:underline;background-color:#d6eceb}
+.provider-counts .example {padding:.4rem;min-width:0}
+.component-bars {display:grid;gap:.4rem;margin-bottom:1rem}
+.component-bars .example {display:flex;justify-content:space-between;gap:.5rem;background-image:linear-gradient(to right,#b8ded8 var(--share),transparent var(--share));background-repeat:no-repeat;background-position:bottom;background-size:100% 6px}
+#detail,#result-count {scroll-margin-top:1rem}
+#latest-changes {margin-bottom:1rem}
+#latest-changes[hidden] {display:none}

@@ -24,7 +24,8 @@ def main():
         threading.Thread(target=server.serve_forever, daemon=True).start()
         try:
             with sync_playwright() as p:
-                browser = p.chromium.launch()
+                import os
+                browser = p.chromium.launch(executable_path=os.environ.get('CHROMIUM_PATH'))
                 page = browser.new_page(viewport={"width": 1280, "height": 1000})
                 errors = []
                 page.on("pageerror", lambda error: errors.append(str(error)))
@@ -32,6 +33,15 @@ def main():
                 page.locator(".event-button").first.wait_for()
                 assert page.locator(".provider-card").count() == 2
                 assert "provider updates" in page.locator("#detail").inner_text().lower()
+                first = page.locator(".component-bars button").first
+                count = int(first.locator("strong").inner_text())
+                first.click()
+                assert page.locator("#result-count").inner_text().startswith(f"{count} matching ")
+                page.locator(".provider-card").last.locator("button.example").first.click()
+                title = page.locator("#detail h3").inner_text()
+                page.get_by_text("Link to this saved report").click()
+                assert page.locator("#detail h3").inner_text() == title
+                page.locator("#reset").click()
                 page.locator("#provider").select_option("github")
                 assert "github" in page.locator("#detail").inner_text().lower()
                 page.locator("#search").fill("<img src=x onerror=alert(1)>")

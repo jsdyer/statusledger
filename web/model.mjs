@@ -60,3 +60,16 @@ function cell(value) {
 export function csv(rows, captured) {
   return [['provider','kind','title','status','impact','event_date','provider_updated_at','captured_at','source_url'], ...rows.map(e=>[e.providerName,e.kind,e.name,e.status,e.impact,eventDate(e),e.updated_at,captured,e.url])].map(row=>row.map(cell).join(',')).join('\r\n');
 }
+
+// Rank only the reports in this provider's selected capture. One report can
+// name several components. Deduplicate repeated component IDs within it.
+export function incidentComponents(provider) {
+  const counts = new Map();
+  for (const event of provider.events.filter(e => e.kind === 'incident')) {
+    for (const id of new Set(event.components.map(c => c.id))) {
+      const component = event.components.find(c => c.id === id);
+      counts.set(id, {component, count: (counts.get(id)?.count || 0) + 1});
+    }
+  }
+  return [...counts.values()].sort((a,b) => b.count-a.count || a.component.name.localeCompare(b.component.name));
+}

@@ -44,3 +44,12 @@ test('provider HTML formatting becomes readable text without mutating retained e
  // Unknown markup remains inert text; display code never assigns HTML.
  assert.equal(readableText('<script>alert(1)</script>'),'<script>alert(1)</script>');
 });
+
+import {incidentComponents} from '../web/model.mjs';
+test('component examples count unique incidents per component and omit maintenance',()=>{
+ const component={id:'new',name:'A new service'};
+ assert.deepEqual(incidentComponents({events:[
+   {kind:'incident',components:[component,component]},
+   {kind:'maintenance',components:[component]}
+ ]}),[{component,count:1}]);
+});
