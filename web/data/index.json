@@ -3,6 +3,10 @@
   "retention_captures": 90,
   "captures": [
     {
+      "captured_at": "2026-12-19T17:40:41Z",
+      "file": "20261219T174041Z.json"
+    },
+    {
       "captured_at": "2026-12-19T15:28:06Z",
       "file": "20261219T152806Z.json"
     },
