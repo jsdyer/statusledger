@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {filterEvents,compare,events,csv,eventDate,closed,readableText} from '../web/model.mjs';
+import {incidentWeeks,filterEvents,compare,events,csv,eventDate,closed,readableText} from '../web/model.mjs';
 const incident={id:'i1',name:'API degraded',kind:'incident',status:'investigating',impact:'minor',created_at:'2026-11-21T09:00:00Z',started_at:'2026-11-21T08:00:00Z',updated_at:'2026-11-21T09:00:00Z',components:[{id:'api',name:'API'}],updates:[{id:'u1',body:'Investigating timeouts',status:'investigating'}],url:'https://example.com/incidents/i1'};
 const snapshot=(items,provider='github')=>({providers:[{id:provider,name:provider,events:items}]});
 test('filters preserve provider/component distinction and search provider update text',()=>{
@@ -52,4 +52,18 @@ test('component examples count unique incidents per component and omit maintenan
    {kind:'incident',components:[component,component]},
    {kind:'maintenance',components:[component]}
  ]}),[{component,count:1}]);
+});
+
+test('weekly chart excludes maintenance and the partial day, and opens matching records',()=>{
+  const on = s => ({...incident,started_at:s+'T12:00:00Z'});
+  const data = snapshot([on('2025-12-31'),on('2026-01-01'),on('2026-01-07'),
+    on('2026-01-08'),{...on('2026-01-07'),kind:'maintenance',scheduled_for:'2026-01-07T12:00:00Z'}]);
+  data.captured_at='2026-01-08T14:00:00Z';
+  data.providers.push(...snapshot([on('2026-01-04')],'digitalocean').providers);
+  const weeks=incidentWeeks(data);
+  assert.equal(weeks.length,10);
+  assert.deepEqual(weeks.at(-1).counts,[2,1]);
+  assert.equal(weeks.at(-2).total,1);
+  assert.equal(weeks[0].total,0);
+  for(const {filters,total} of weeks) assert.equal(filterEvents(events(data),filters).length,total);
 });

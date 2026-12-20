@@ -1,4 +1,4 @@
-import {closed, titleCase, eventDate, keyOf, events, filterEvents, compare, csv, readableText, incidentComponents} from './model.mjs';
+import {incidentWeeks, closed, titleCase, eventDate, keyOf, events, filterEvents, compare, csv, readableText, incidentComponents} from './model.mjs?v=weeks';
 const $ = id => document.getElementById(id);
 const el = (tag, content, cls) => {const n=document.createElement(tag);if(content!==undefined)n.textContent=content;if(cls)n.className=cls;return n;};
 const date = value => value ? new Intl.DateTimeFormat('en-CA',{dateStyle:'medium',timeStyle:'short',timeZone:'UTC'}).format(new Date(value))+' UTC' : 'Not supplied';
@@ -27,6 +27,39 @@ function example(label,filters,event) {
  b.type='button';
  b.onclick=()=>openExamples(filters,event);
  return b;
+}
+function drawWeeks() {
+ const fmt = new Intl.DateTimeFormat('en-GB', {month:'short',day:'numeric',timeZone:'UTC'});
+ const short = value => fmt.format(new Date(value+'T00:00:00Z'));
+ const weeks = incidentWeeks(snapshot);
+ const peak = Math.max(1,...weeks.map(w=>w.total));
+ const chart = $('weeks');
+ chart.replaceChildren();
+ $('plot-caption').textContent = 'Capture '+day(snapshot.captured_at);
+ $('period').replaceChildren(el('span',short(weeks[0].filters.from)),el('span','7 days per bar'),el('span',short(weeks.at(-1).filters.until)));
+ const legend = document.querySelector('.legend');
+ legend.replaceChildren(...snapshot.providers.map(p => el('span',p.name)));
+ $('reading').textContent = 'Select a week to see its incident reports ↓';
+ for(const {filters,counts,total} of weeks){
+   const label = short(filters.from)+' – '+short(filters.until);
+   const breakdown = counts.map((n,i)=>snapshot.providers[i].name+' '+n).join(' · ');
+   const bar = el('button');
+   bar.type='button';
+   bar.setAttribute('aria-label', 'Show '+total+' incidents, '+filters.from+' to '+filters.until+'. '+breakdown);
+   bar.append(el('span',total,'bar-count'));
+   const stack = el('span',undefined,'stack');
+   stack.style.height = (total/peak*62)+'%';
+   counts.forEach(count => {
+     const part = el('span');
+     part.style.flex = String(count);
+     stack.append(part);
+   });
+   bar.append(stack);
+   bar.onfocus = bar.onpointerenter = () => { $('reading').textContent = label+' · '+breakdown; };
+   bar.onclick = () => openExamples(filters);
+   chart.append(bar);
+ }
+ $('activity').hidden = false;
 }
 function providers(){
  $('providers').replaceChildren();
@@ -104,7 +137,7 @@ function sources(){
  const holder=$('sources');holder.replaceChildren();for(const p of snapshot.providers){holder.append(el('h3',p.name));for(const s of p.sources){const div=el('div',undefined,'source-row');div.append(external(s.url,s.url),el('p',`Retrieved ${date(s.retrieved_at)} · ${s.bytes.toLocaleString()} bytes`),el('code',`SHA-256 ${s.sha256}`));holder.append(div);}}
 }
 let captureRequest=0;
-async function selectCapture(){const request=++captureRequest;try{const next=await read($('capture').value);if(request!==captureRequest)return;snapshot=next;limit=40;providers();componentOptions();renderResults();sources();$('export-csv').disabled=false;$('export-json').disabled=false;$('load-status').textContent=`Viewing ${date(snapshot.captured_at)}. Select a record to read the provider’s update timeline.`;}catch(e){$('load-status').textContent='Could not load that capture. The previous capture remains displayed.';}}
+async function selectCapture(){const request=++captureRequest;try{const next=await read($('capture').value);if(request!==captureRequest)return;snapshot=next;limit=40;providers();drawWeeks();componentOptions();renderResults();sources();$('export-csv').disabled=false;$('export-json').disabled=false;$('load-status').textContent=`Viewing reports saved ${date(snapshot.captured_at)}.`;}catch(e){$('load-status').textContent='Could not load that capture. The previous capture remains displayed.';}}
 async function runComparison(){
  const out=$('comparison');out.replaceChildren();const beforeFile=$('before').value,afterFile=$('after').value;
  if(beforeFile===afterFile){out.append(el('p','Choose two different retained captures to compare.','empty'));return;}

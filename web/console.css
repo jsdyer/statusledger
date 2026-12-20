@@ -1,0 +1,104 @@
+/* Service archive. The two series keep the same colours in the bar keys. */
+:root{--ink:#1a1a39;--green:#403792;--muted:#565870;--line:#cdd1e0;--paper:#f4f5fb;--white:#fff;--accent:#5d48cc}
+html{scroll-behavior:auto}
+.masthead,main{padding-inline:clamp(.9rem,4vw,3.75rem);max-width:1380px}
+.masthead{min-height:3.95rem;border:0;gap:.55rem 1rem;flex-wrap:wrap}
+.masthead nav{flex-wrap:wrap;gap:.35rem 1.35rem}
+.masthead .brand span,.eyebrow{color:#5144aa}
+.console{
+ --one:#baa5ff;--two:#72e5cc;
+ display:grid;grid-template-columns:1fr minmax(25rem,45%);gap:1rem 2rem;align-items:center;
+ color:#f6f6ff;background:radial-gradient(ellipse at -5% 120%,#3c2a70,transparent 67%),#171831;
+ padding:1.35rem clamp(1rem,2.6vw,2.25rem) 0;border-radius:14px;
+}
+.console>*{min-width:0}
+.stamp{display:flex;align-items:center;gap:.9rem;color:var(--one)}
+.stamp svg{width:clamp(2.3rem,4.7vw,4rem);height:auto;flex:none}
+.stamp h1{margin:0;font:730 clamp(2.15rem,4.25vw,3.65rem)/1.04 system-ui;letter-spacing:-.058em;color:white}
+.welcome p{max-width:46ch;color:#e0e2f9;line-height:1.45;margin:.75rem 0 0}
+.welcome .archive-tag{font-size:.83rem;color:#b2faea;max-width:none}
+.jump-search{display:none}
+.collection,.report-bar,.legend,.plot-title,#period{display:flex;align-items:center;flex-wrap:wrap}
+.collection{grid-column:1/-1;border-top:1px solid #464565;padding:.64rem 0;gap:.25rem .7rem;font-size:.8rem;line-height:1.5;color:#d4d6ed}
+.collection strong{color:white}
+.collection a{margin-left:auto}
+.console a:is(:hover,:focus-visible){color:#8ff4dd}
+#activity{font-size:.8rem;color:#d9daed}
+.plot-title,#period,.report-bar{justify-content:space-between;gap:.3rem .7rem}
+.plot-title strong{font-size:1rem;color:#fff}
+.legend{gap:.85rem;font-size:.76rem;margin:.15rem 0 .5rem}
+.legend span:before{content:'';display:inline-block;width:.65rem;height:.65rem;margin-right:.35rem;background:var(--one);border-radius:2px}
+.legend span+span:before{background:var(--two)}
+#weeks{height:5.6rem;display:grid;grid-template-columns:repeat(10,minmax(0,1fr));background:repeating-linear-gradient(to top,#424562 0 1px,transparent 1px 25%)}
+#weeks button{padding:0 0 .16rem;display:flex;min-width:0;flex-direction:column;justify-content:flex-end;align-items:center;border:0;color:#fff;background:none;font:650 .78rem var(--mono);gap:.24rem}
+#weeks button:is(:hover,:focus-visible){background:#434464}
+#weeks button:focus-visible,.console a:focus-visible{outline:2px solid #ffcb60;outline-offset:1px}
+.stack{display:flex;flex-direction:column-reverse;overflow:hidden;width:70%;max-width:2.3rem;background:#bbb;border-radius:3px 3px 0 0}
+.stack span{background:var(--one)}
+.stack span+span{background:var(--two)}
+#period{font:.73rem var(--mono);margin-top:.36rem;color:#c6c8e0}
+#reading{font-size:.8rem;line-height:1.4;margin:.38rem 0 0;color:#f3f1ff}
+.report-bar{margin:.72rem 0 1rem}
+#latest-changes,#export-csv{margin:0;border:1px solid #b6b7d6;padding:.45rem .7rem;background:white;color:#3f348f;font-weight:650;font-size:.825rem}
+#latest-changes:hover,#export-csv:hover{background:#e8e5ff}
+.workspace .section-heading .eyebrow{display:none}
+h2,.detail h3{font:700 clamp(1.4rem,2.35vw,1.88rem)/1.2 system-ui;letter-spacing:-.036em}
+.section-heading{display:flex;flex-wrap:wrap;gap:.45rem;margin-bottom:.7rem}
+.filters{grid-template-columns:repeat(5,minmax(0,1fr));background:#e6e8f4;gap:.75rem 1rem;border-radius:10px;padding:1rem}
+.filters input,.filters select,.filters button{font-size:.925rem;min-height:2.75rem;padding:.55rem .6rem;border-radius:6px}
+.filters #reset{background:#3f348f;color:#fff}
+.filters #reset:hover{background:#281e66}
+.help-row{display:flex;gap:.35rem 1.3rem;justify-content:space-between;align-items:center;line-height:1.48;font-size:.94rem}
+.help-row>div{min-width:0;flex:1 1 auto}
+.help-row p{font-size:.84rem;flex:1 0 48%;max-width:64ch}
+.help-row small{font-size:.78rem;color:var(--muted)}
+.results-line{font-size:.83rem;line-height:1.5;margin:.75rem 0}
+#result-count{font-weight:700;scroll-margin-top:1.2rem}
+.event-button,.detail,.provider-overview{border-radius:10px}
+.event-button:hover,.event-button[aria-pressed=true]{background:#e9e6ff}
+.event-button[aria-pressed=true]{border-left-color:#5c45db}
+.detail{border-top-color:#5d48cc}
+.chip{background:#e4f4f4;color:#15565b}
+.provider-overview{margin-top:2rem;scroll-margin-top:1rem}
+#search{scroll-margin-top:6rem}
+:focus-visible{outline:3px solid #6754d8;outline-offset:3px}
+@media(max-width:1050px){
+ .filters{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .console{gap:.8rem 1.3rem;grid-template-columns:1fr 1fr}
+ .stamp h1{font-size:clamp(1.86rem,4vw,2.4rem)}
+ .collection a{margin-left:0}
+}
+@media(max-width:780px){
+ .console{grid-template-columns:minmax(0,1fr);padding-top:1.1rem;gap:.7rem}
+ .stamp h1{font-size:clamp(1.75rem,8vw,2.4rem)}
+ .welcome p{max-width:none;margin-top:.45rem;font-size:.94rem}
+ .jump-search{display:inline-block;margin-top:.5rem;font-size:.875rem;font-weight:700;color:#dbd1ff}
+ .masthead nav{gap:.4rem 1rem;font-size:.79rem}
+ #weeks{height:4.35rem}
+ .collection{gap:.125rem .5rem}
+ .collection span:not(:first-child){width:100%}
+ .plot-title{font-size:.74rem}
+ .plot-title strong{font-size:.93rem}
+ .report-bar{margin:.7rem 0}
+ .filters{grid-template-columns:repeat(2,minmax(0,1fr));padding:.8rem;gap:.7rem}
+ .filters label:has(#component),.filters label:has(#capture){grid-column:span 2}
+ .filters input,.filters select{font-size:1rem;min-width:0}
+ .help-row{display:block}
+ .results-line{display:block}
+ .results-line p+p{font-size:.72rem}
+ .ledger-grid{grid-template-columns:minmax(0,1fr)}
+ .detail{padding:1.1rem}
+ .provider-counts{gap:1rem}
+}
+@media(max-width:460px){
+ .report-bar{font-size:.8rem}
+ .collection{font-size:.77rem}
+ .stamp{gap:.5rem}
+ #reading{font-size:.77rem}
+ .filters label:has(#state),.filters label:has(#kind),.filters label:has(#provider),.filters #reset{grid-column:span 2}
+}
+@media print{
+ .console{background:white;color:black;border:1px solid #333}
+ .console *{color:black!important}
+ #weeks,.legend{print-color-adjust:exact}
+}

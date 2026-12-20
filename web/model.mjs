@@ -73,3 +73,18 @@ export function incidentComponents(provider) {
   }
   return [...counts.values()].sort((a,b) => b.count-a.count || a.component.name.localeCompare(b.component.name));
 }
+
+// Ten adjacent UTC weeks, leaving out the partial day of collection.
+// Use the ledger's own date and kind rules so a click always finds the same rows.
+export function incidentWeeks(snapshot) {
+  const all = events(snapshot);
+  const end = Date.parse(snapshot.captured_at.slice(0,10) + 'T00:00:00Z');
+  const offset = days => new Date(end + days * 86400000).toISOString().slice(0,10);
+  return Array.from({length:10}, (_,i) => {
+    const start = (i - 10) * 7;
+    const filters = {from:offset(start), until:offset(start+6), kind:'incident'};
+    const matches = filterEvents(all,filters);
+    const counts = snapshot.providers.map(p => matches.filter(e => e.provider===p.id).length);
+    return {filters,counts,total:matches.length};
+  });
+}

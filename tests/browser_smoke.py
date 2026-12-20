@@ -33,6 +33,13 @@ def main():
                 page.locator(".event-button").first.wait_for()
                 assert page.locator(".provider-card").count() == 2
                 assert "provider updates" in page.locator("#detail").inner_text().lower()
+                bars = page.locator('#weeks button')
+                assert bars.count() == 10
+                total = int(bars.last.inner_text())
+                bars.last.click()
+                assert page.locator('#kind').input_value() == 'incident'
+                assert page.locator('#result-count').inner_text().startswith(f"{total} matching ")
+                page.locator('#reset').click()
                 first = page.locator(".component-bars button").first
                 count = int(first.locator("strong").inner_text())
                 first.click()

@@ -6,6 +6,8 @@ A standalone CoolCode browser application that retains official GitHub and Digit
 Open either provider’s latest incident, select a component bar to read the reports behind its count, or compare the two newest captures with one click. Each incident counts once per named component. A saved report link identifies the capture and expires when it leaves the archive. The two provider cards show the different feed windows; their incident counts are not a reliability ranking. Choose two retained captures to find newly observed records, changed text and records no longer present. The first capture establishes a baseline: earlier dates in an incident timeline are provider-supplied history, not earlier CoolCode captures. Download a filtered CSV or the complete selected capture JSON. Daily collection keeps the latest 90 successful captures; disappearance from a feed never implies resolution.
 <!-- /coolcode:guide -->
 
+The weekly chart uses incident start dates (creation dates when absent) in the selected capture. It shows ten consecutive seven-day periods through the previous UTC day. Select a bar to replace the filters and read the underlying reports. A zero only means that this feed has no matching record.
+
 ## Sources and interpretation
 
 Public, unauthenticated APIs documented by [GitHub Status](https://www.githubstatus.com/api) and [DigitalOcean Status](https://status.digitalocean.com/api):
