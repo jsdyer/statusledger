@@ -3,10 +3,26 @@
 A standalone CoolCode browser application that retains official GitHub and DigitalOcean incident and maintenance statements, and compares dated collections. [Open Status Ledger](https://coolcode.ca/statusledger/).
 
 <!-- coolcode:guide -->
-Open either provider’s latest incident, select a component bar to read the reports behind its count, or compare the two newest captures with one click. Each incident counts once per named component. A saved report link identifies the capture and expires when it leaves the archive. The two provider cards show the different feed windows; their incident counts are not a reliability ranking. Choose two retained captures to find newly observed records, changed text and records no longer present. The first capture establishes a baseline: earlier dates in an incident timeline are provider-supplied history, not earlier CoolCode captures. Download a filtered CSV or the complete selected capture JSON. Daily collection keeps the latest 90 successful captures; disappearance from a feed never implies resolution.
+Replay Toronto’s two maintenance notices. Step past the first completion, switch between local time and UTC, and open the continuation to see what the engineers said. Try the cancellation next. Open either provider’s latest incident, select a component bar to read the reports behind its count, or compare the two newest captures with one click. Each incident counts once per named component. A saved report link identifies the capture and expires when it leaves the archive. The two provider cards show the different feed windows; their incident counts are not a reliability ranking. Choose two retained captures to find newly observed records, changed text and records no longer present. The first capture establishes a baseline: earlier dates in an incident timeline are provider-supplied history, not earlier CoolCode captures. Download a filtered CSV or the complete selected capture JSON. Daily collection keeps the latest 90 successful captures; disappearance from a feed never implies resolution.
 <!-- /coolcode:guide -->
 
 The weekly chart uses incident start dates (creation dates when absent) in the selected capture. It shows ten consecutive seven-day periods through the previous UTC day. Select a bar to replace the filters and read the underlying reports. A zero only means that this feed has no matching record.
+
+## Replay Toronto notices
+
+The digital clock shows the time of selected provider updates. Compare the original [November 13 maintenance](https://status.digitalocean.com/incidents/xbc94j0kdrng) with the [continuation](https://status.digitalocean.com/incidents/rc8fz6zchslb), which explicitly links to it. The first completion post at 19:00:07.805 UTC and the continuation notice at 20:16:43.220 UTC were 1 hour, 16 minutes and 35 seconds apart to the nearest second. These timestamps alone cannot measure downtime. The August example uses the cancellation message despite its completed label. The notice lists [DigitalOcean region codes](https://docs.digitalocean.com/platform/regional-availability/). The July example is an incident about Reserved IP routing.
+
+The examples cite the [retained December 26 capture](https://github.com/jsdyer/statusledger/blob/51a8e9d9fae08d3a0a7546f083447af5cc1a75b4/web/data/20261226T180830Z.json). The separate extract `web/notices.json` pins only the report identifiers, names, types, URLs, update IDs, creation times and status fields for the worked examples. It stays available after the main ledger rotates. The replay references `created_at` in UTC, ordered as listed in `web/replay.mjs`. Its numbered stops are selected posts. The full ledger uses the display time when supplied, then creation time. Each time selector changes how dates are displayed without changing the data or exports. The TOR1 search button checks the currently selected ledger capture, which may differ from the examples.
+
+### Add a worked example
+
+Keep the cited file pinned to its source commit. To reproduce the extract from that file, run the following in the project directory. The extractor is offline.
+
+```sh
+python3 scripts/replay.py web/data/20261226T180830Z.json xbc94j0kdrng rc8fz6zchslb tdz57gsr1j90 mw0kv1pvk6hm nfhvp4yhyrfl > /tmp/notices.json
+```
+
+For another Toronto report from this edition, append its ID, compare old records byte for byte and copy the reviewed JSON over `web/notices.json`. In `web/replay.mjs`, add a unique story key, heading, button label and chronological steps with each report ID and update ID. Read every message for context. Do not infer completion from a badge or associate reports based on a similar name alone. Test direct links and time zones, then build and publish as below. The daily collector does not edit the extract.
 
 ## Sources and interpretation
 

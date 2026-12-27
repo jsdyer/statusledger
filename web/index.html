@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="{{DESCRIPTION}}"><meta name="theme-color" content="#171831"><title>Cloud Service Incident and Maintenance History · CoolCode</title><link rel="stylesheet" href="./style.css"><link rel="stylesheet" href="./console.css">{{VISIT_COUNTER}}<meta name="application-name" content="{{TITLE}}">
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="{{DESCRIPTION}}"><meta name="theme-color" content="#171831"><title>Cloud Service Incident and Maintenance History · CoolCode</title><link rel="stylesheet" href="./style.css"><link rel="stylesheet" href="./console.css"><link rel="stylesheet" href="./bulletins.css">{{VISIT_COUNTER}}<meta name="application-name" content="{{TITLE}}">
 <link rel="canonical" href="https://coolcode.ca/statusledger/">
 </head>
 <body data-tool="{{TOOL_ID}}"><a class="skip" href="#ledger">Skip to the ledger</a>
@@ -17,6 +17,7 @@
    </div>
    <p>Search incident reports and scheduled maintenance from GitHub and DigitalOcean.</p>
    <p class="archive-tag">Saved reports only · Check providers for live status</p>
+   <a id="b-invite" hidden href="#bulletins">Why did Toronto maintenance finish twice? ↓</a>
    <a class="jump-search" href="#search">Search reports ↓</a>
  </div>
  <div id="activity" hidden>
@@ -44,9 +45,44 @@
 <div class="results-line"><p id="result-count" role="status"></p><p>Provider statements · not independent measurements</p></div>
 <div class="ledger-grid"><div id="event-list" class="event-list" aria-label="Matching records"></div><article tabindex="-1" id="detail" class="detail" aria-live="polite"><p class="muted">Select a record to inspect its update timeline.</p></article></div><button id="more" type="button" hidden>Show 40 more records</button>
 </section>
+<section id="bulletins" aria-labelledby="bulletin-title" hidden>
+ <div class="b-head">
+  <div><p>DigitalOcean · Toronto data centre (TOR1)</p><h2 id="bulletin-title"></h2></div>
+  <label>Show times in<select id="b-zone"></select></label>
+ </div>
+ <div id="b-menu" aria-label="Choose a Toronto story" role="group"></div>
+ <div class="b-layout">
+  <div><small>Selected updates · in posting order</small><div id="b-steps" role="group" aria-label="Timeline"></div></div>
+  <div class="b-notice">
+   <div aria-live="polite" aria-atomic="true">
+    <div class="b-stamp">
+     <svg width="62" height="62" viewBox="-31 -31 62 62" aria-hidden="true">
+      <circle r="29" fill="#fff" stroke="#233454" stroke-width="2"/>
+      <circle r="25" fill="none" stroke="#233454" stroke-width="4" stroke-dasharray="1.5 11.59"/>
+      <path id="b-short" d="M0 0V-13" stroke="#233454" stroke-width="4" stroke-linecap="round"/>
+      <path id="b-long" d="M0 0V-20" stroke="#233454" stroke-width="2" stroke-linecap="round"/>
+      <circle r="3" fill="#bd4126"/>
+     </svg>
+     <div><small id="b-current"></small><time id="b-time"></time></div>
+    </div>
+    <h3 id="b-heading"></h3>
+    <p id="b-copy"></p><strong id="b-gap"></strong>
+   </div>
+   <div class="b-nav"><button id="b-prev">← Back</button><button id="b-next">Next update →</button></div>
+  </div>
+ </div>
+ <div class="b-bottom"><a id="b-source" target="_blank" rel="noopener noreferrer">Read this notice</a>
+ <button id="b-find" hidden></button><a id="b-link">Link to this step</a></div>
+ <details><summary>Check the times and reports</summary>
+  <p id="b-saved"></p><p>The clock uses the provider’s update creation time. Gaps measure time between the selected posts, rounded to a second. A status describes the report. It cannot tell you how long a service was unavailable.</p>
+  <ol id="b-proof"></ol>
+  <a href="https://github.com/jsdyer/statusledger/blob/51a8e9d9fae08d3a0a7546f083447af5cc1a75b4/web/data/20261226T180830Z.json">Original saved capture</a> ·
+  <a href="./notices.json">Saved update keys</a> · <a href="https://docs.digitalocean.com/platform/regional-availability/">Region codes</a>
+ </details>
+</section>
 <section id="providers" aria-label="Provider comparison" class="provider-overview"></section>
 <section id="changes" class="changes-section"><div class="section-heading"><div><p class="eyebrow">02 / WHAT CHANGED BETWEEN CAPTURES</p><h2>Which reports changed?</h2></div><button id="export-json" type="button" disabled>Save selected capture JSON ↓</button></div><p>Provider update timelines can describe earlier events. Our own capture history starts with the first saved collection; we do not reconstruct past versions.</p><div class="compare-controls"><label>Earlier capture<select id="before"></select></label><label>Later capture<select id="after"></select></label><button id="compare" type="button" disabled>Compare captures</button></div><div id="comparison" role="status"></div></section>
 <section id="method" class="method"><div><p class="eyebrow">03 / READ THE EVIDENCE</p><h2>A record of reporting,<br>not an uptime score.</h2><p>These are the providers’ public statements. Incident counts cannot rank service reliability: products, reporting practices and feed windows differ. A quiet feed is not evidence of uninterrupted service.</p><p>We fetch six public API responses once a day, retain the latest 90 successful captures and keep earlier event text in those captures. A failed collection leaves the previous published capture intact. GitHub schedules can run late; check collection time before relying on a record.</p></div><div><h3>Dates, gaps & privacy</h3><ul><li><strong>Collection time</strong> is when CoolCode saved the responses. Each endpoint has its own retrieval time.</li><li><strong>Reported update</strong> and <strong>event dates</strong> come from the provider and may be revised.</li><li><strong>Missing later</strong> means absent from that response, never automatically resolved. Providers expose a limited recent window.</li><li>Filters stay in this browser. No account or API key is needed. Downloads contain public provider data. CoolCode’s standard visit counter also loads.</li></ul><p><a href="https://www.githubstatus.com/api" target="_blank" rel="noopener noreferrer">GitHub API documentation ↗</a><br><a href="https://status.digitalocean.com/api" target="_blank" rel="noopener noreferrer">DigitalOcean API documentation ↗</a></p></div></section>
 <details class="provenance"><summary>Inspect source response timestamps and checksums</summary><div id="sources"></div></details>
 <footer><p>Built for the curious. <a href="https://coolcode.ca/outagescope/">Explore Outage Scope ↗</a></p><div><a href="{{SOURCE_URL}}">Source code</a>{{ISSUE_LINK}}</div></footer>
-</main><script type="module" src="./app.mjs?v=weeks"></script></body></html>
+</main><script type="module" src="./app.mjs?v=toronto"></script></body></html>

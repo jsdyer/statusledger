@@ -1,3 +1,6 @@
+import {mount,zonePicker} from './bulletins.mjs';
+import {clock,elapsed} from './replay.mjs';
+let reportZone='UTC';
 import {incidentWeeks, closed, titleCase, eventDate, keyOf, events, filterEvents, compare, csv, readableText, incidentComponents} from './model.mjs?v=weeks';
 const $ = id => document.getElementById(id);
 const el = (tag, content, cls) => {const n=document.createElement(tag);if(content!==undefined)n.textContent=content;if(cls)n.className=cls;return n;};
@@ -129,15 +132,39 @@ function renderDetail(e){
  permalink.href='?capture='+encodeURIComponent(snapshot.captured_at)+'&report='+encodeURIComponent(keyOf(e))+'#detail';
  panel.append(el('br'),permalink,' · ',back,el('p','Saved '+date(snapshot.captured_at)+'. Links to a capture expire when it leaves the 90-collection archive.'));
  const dl=el('dl');for(const [label,value] of [[e.kind==='maintenance'?'Scheduled start':'Reported start / creation',date(eventDate(e))],['Provider last updated',date(e.updated_at)],['Impact reported',titleCase(e.impact)],['Components',e.components.map(c=>c.name).join(', ')||'None named'],...(e.kind==='maintenance'?[['Scheduled end',date(e.scheduled_until)]]:[])]){const group=el('div');group.append(el('dt',label),el('dd',value));dl.append(group);}panel.append(dl,el('h4',`${e.updates.length} PROVIDER UPDATES · NEWEST FIRST`));
+ const label=el('label','Read posts in '),zone=el('select');
+ zone.id='post-time';label.id='post-times';label.append(zone);
  const list=el('ol',undefined,'timeline');
- for(const u of [...e.updates].sort((a,b)=>(b.display_at||b.created_at||'').localeCompare(a.display_at||a.created_at||''))){const li=el('li');li.append(el('div',`${titleCase(u.status)} · ${date(u.display_at||u.created_at)}`,'update-meta'),el('p',readableText(u.body)||'No narrative supplied.'));list.append(li);}
+ const updates=[...e.updates].sort((a,b)=>(b.display_at||b.created_at||'').localeCompare(a.display_at||a.created_at||''));
+ function paintTimes(){
+   list.replaceChildren();
+   updates.forEach((u,i)=>{
+     const t=Date.parse(u.display_at||u.created_at);
+     const older=updates[i+1];
+     const gap=older?elapsed(t-Date.parse(older.display_at||older.created_at)):'';
+     const timestamp=Number.isFinite(t)?clock(t,reportZone)+' '+reportZone:'No time supplied';
+     const li=el('li');li.append(el('div',titleCase(u.status)+' · '+timestamp,'update-meta'));
+     if(gap)li.append(el('small',gap+' after the preceding post'));
+     li.append(el('p',readableText(u.body)||'No narrative supplied.'));list.append(li);
+   });
+ }
+ zonePicker(zone,reportZone,z=>{reportZone=z;paintTimes();});
+ paintTimes();
+ if(updates.length)panel.append(label,el('p','Newest first. Gaps use displayed post times, falling back to creation time. The report summary stays in UTC.','muted'));
  panel.append(list);if(!e.updates.length)panel.append(el('p','No update messages in this response.','muted'));
 }
 function sources(){
  const holder=$('sources');holder.replaceChildren();for(const p of snapshot.providers){holder.append(el('h3',p.name));for(const s of p.sources){const div=el('div',undefined,'source-row');div.append(external(s.url,s.url),el('p',`Retrieved ${date(s.retrieved_at)} · ${s.bytes.toLocaleString()} bytes`),el('code',`SHA-256 ${s.sha256}`));holder.append(div);}}
 }
 let captureRequest=0;
-async function selectCapture(){const request=++captureRequest;try{const next=await read($('capture').value);if(request!==captureRequest)return;snapshot=next;limit=40;providers();drawWeeks();componentOptions();renderResults();sources();$('export-csv').disabled=false;$('export-json').disabled=false;$('load-status').textContent=`Viewing reports saved ${date(snapshot.captured_at)}.`;}catch(e){$('load-status').textContent='Could not load that capture. The previous capture remains displayed.';}}
+async function selectCapture(){const request=++captureRequest;try{const next=await read($('capture').value);if(request!==captureRequest)return;snapshot=next;
+ const tor=$('b-find');
+ const query='TOR1';
+ const matches=filterEvents(events(snapshot),{query,provider:'digitalocean'});
+ tor.hidden=!matches.length;
+ tor.textContent='Find TOR1 in '+day(snapshot.captured_at)+' capture ('+matches.length+')';
+ tor.onclick=()=>openExamples({search:query,provider:'digitalocean'});
+ limit=40;providers();drawWeeks();componentOptions();renderResults();sources();$('export-csv').disabled=false;$('export-json').disabled=false;$('load-status').textContent=`Viewing reports saved ${date(snapshot.captured_at)}.`;}catch(e){$('load-status').textContent='Could not load that capture. The previous capture remains displayed.';}}
 async function runComparison(){
  const out=$('comparison');out.replaceChildren();const beforeFile=$('before').value,afterFile=$('after').value;
  if(beforeFile===afterFile){out.append(el('p','Choose two different retained captures to compare.','empty'));return;}
@@ -176,3 +203,7 @@ async function init(){try{const response=await fetch('./data/index.json');if(!re
  }
  }catch(e){$('load-status').className='error';$('load-status').textContent='The retained ledger could not load. Reload this page or use the official provider links below. No current status is inferred from missing data.';$('captured').textContent='Capture unavailable';}}
 init();
+
+// The permanent examples remain readable if the rotating data feed is unavailable.
+fetch('./notices.json').then(r=>{if(!r.ok)throw Error('Missing examples');return r.json();})
+  .then(mount).catch(()=>{ $('b-invite').hidden=true; });
